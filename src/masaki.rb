@@ -23,16 +23,19 @@ class Masaki
   end
   attr_reader :world, :datalist, :more_pokemon
 
-  CITY_THRESHOLD = 0.125
+  CITY_THRESHOLD = 0.075
   def setup_city
     @cluster = File.open('city/city-weekly.dump') {|fp| Marshal.load(fp)}
     @cluster = @cluster.find_all {|c| c['range'].begin >= "2024-09-07"}
     @cluster_sign = File.mtime('city/city-weekly.dump').to_i.to_s(36)
     report_for_bar = @cluster.map do |c|
       p c['range']
-      ary = c['cluster'].threshold(CITY_THRESHOLD).max_by(12) {|x| x.size}.map do |x|
+      ary = c['cluster'].threshold(CITY_THRESHOLD).max_by(16) {|x| x.size}.map do |x|
         [x.size, x.sample, DeckName.guess(@world, x.sample), x.index, "%.1f" % (100.0 * x.size.quo(c['deck_count']))]
       end
+      hint = ary.inject(Hash.new(0)) {|h, x| h[x[2].last] += x[0]; h}
+      pp hint
+      ary = ary.sort_by {|x| [-hint[x[2].last], -x[0]]}
       {
         'range' => c['range'],
         'deck_count' => c['deck_count'],
@@ -90,7 +93,29 @@ class Masaki
       do_search_api(req, res, post)
     when "recent"
       do_recent_api(req, res, post)
+    when "desc"
+      do_desc_api(req, res, post)
     end
+  end
+
+  def do_desc_api(req, res, post)
+    ary = post['list'].map {|k|
+      link, image =  DeckDetail::make_url(k)
+      {
+        'link' => link,
+        'tweet' => refer_tw(k),
+        'city' => refer_gen(k),
+        'image' => image,
+        'score' => nil,
+        'name' => k,
+        'desc' => deck_desc(k)
+      }
+    }
+    {
+      'query' => ['bookmark'],
+      'desc' => "ブックマークしたデッキ",
+      'result' => ary
+    }
   end
 
   def do_recent_api(req, res, post)

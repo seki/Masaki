@@ -282,7 +282,7 @@ module DeckName
     ["FVb5dk-O9h4l7-5F5FFf", "イワパレス", "メガガルーラex"],
     ["wVFb5k-Lbj3eP-kkbF15", "メガスターミーex"],
     ["a4GJxD-Fbm92M-x8xG8c", "おまつりおんど"],
-    ["gnngnQ-gDpp0J-LH9nL9", "ドラパルトex"],
+    ["gnngnQ-gDpp0J-LH9nL9", "オーガポン いどのめん", "ドラパルトex"],
     ["ggnn9H-XXH3ZU-LnnPgP", "メガスターミーex"],
     ["MRMyUM-V0YIub-pXpypS", "メガルカリオex"],
     ["ngngLN-eiM9cj-nNgg9g", "ロケット団のドンカラス"],
@@ -314,7 +314,7 @@ module DeckName
     ['KcG8c8-Mdxm3o-4cc8KD', "Nのゾロアーク"],
     ['3My2yS-KDhCVm-ppRRyp', "メガドリュウズex"],
     ['c8888x-C4i4Cj-xKDGKa', "メガレックウザex"],
-    ['6LnHNn-YBOpl9-6Lg9gn', "ドラパルトex"],
+    ['6LnHNn-YBOpl9-6Lg9gn', "ノココッチ", "ドラパルトex"],
     ['cKGxa8-URj0KM-DxK88c', "ノココッチ", "メガルカリオex"],
     ['cDxDYx-aJMx8d-8KcG8K', "メガルカリオex"],
     ['6gN9Ln-Ba6nv0-gn6gNi', "メガガルーラex"],
@@ -334,7 +334,8 @@ module DeckName
     ['Ry2REp-FDmHJ9-MMXpMy', 'メガスターミーex', 'イルカマンex'],
     ['g9PPgn-fR4cYm-QPnL6L', 'メガサメハダーex'],
     ['8x88xD-JieM1c-GxY8c8', 'メガメガニウムex'],
-    ['XUyRp3-Lu3iF2-pSpMMM', 'メガダークライex']
+    ['XUyRp3-Lu3iF2-pSpMMM', 'メガダークライex'],
+    ['XU2pyy-dvci9U-ypR2MU', 'メガルカリオZex']
   ]
 
   module_function

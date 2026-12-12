@@ -257,6 +257,12 @@ class MasakiWorld
     v.max_by(n) {|x| @idf[x[0]]}.map {|x| @name[x[0]]}
   end
 
+  def deck_desc_for_bookmark(code, n=5)
+    v = @deck[code] || @deck_tmp[code]
+    return nil unless v
+    v.max_by(n) {|x| @idf[x[0]]}.map {|x| @name[x[0]]}
+  end
+
   def diff(a, b)
     a = add(a)
     b = add(b)

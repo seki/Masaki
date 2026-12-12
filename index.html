@@ -81,6 +81,9 @@ footer {
         <li class="nav-item">
           <a class="nav-link" href="/city">City&nbsp;League</a>
         </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/bookmark">Bookmark</a>
+        </li>
       </ul>
 
     </div>
@@ -188,10 +191,14 @@ footer {
 </footer>
 <template id="deckrow">
   <div class="card" role="tab">
-    <div class="card-header" role="tab">
+    <div class="card-header d-flex" role="tab">
+      <div>
       <a class="text-body d-block p-3 m-n3" onclick="move_to(this);" href="#">
         <span></span>
       </a>
+      </div>
+      <div class="flex-grow-1">&nbsp;</div>
+      <div><i class="far fa-bookmark bookmark-tag" onclick="bookmark(this);" ></i>&nbsp;<i class="far fa-comment-dots comment-btn" onclick="bookmark(this);" ></i></div>
     </div>
     <div class="collapse" role="tabpanel" aria-labelledby="headingOne" data-parent="#deckresult">
       <div class="row justify-content-center my-3 px-3">
@@ -212,6 +219,9 @@ footer {
           </div>
           <div class="row-city">
             <span class="city"></span>
+          </div>
+          <div class="row-bm">
+            <span class="bm"></span>
           </div>
         </div>
       </div>
@@ -304,6 +314,7 @@ function insert_item(state, n) {
   let card = clone.querySelector("div.collapse");
   let img = clone.querySelector("img");
   let a = clone.querySelector("a");
+  let bookmark = clone.querySelector("i.bookmark-tag");
   let a2 = clone.querySelector("div.row-op a");
   let a3 = clone.querySelectorAll("div.row-tw a");
   let tw_date = clone.querySelector("span.tw-date");
@@ -320,13 +331,14 @@ function insert_item(state, n) {
   a.setAttribute('aria-controls', 'collapse-' + item['name']);
   a.href = '#collapse-' + item['name'];
   a.dataset['name'] = item['name'];
+  bookmark.dataset['name'] = item ['name'];
+  prepare_bookmark(bookmark);
 
   card.classList.add('show');
 
   img.src = item['image'];
   a2.href = item['link'];
   if (item['tweet']) {
-    console.log(item['tweet']);
     a3[1].href = item['tweet']['url'];
     a3[0].textContent = '@' + item['tweet']['screen_name'];
     a3[0].href = '/@' + item['tweet']['screen_name'];
@@ -340,10 +352,11 @@ function insert_item(state, n) {
     city_div.classList.add('d-none');
   }
 
+  let score_str = (item['score']) ? item['score'].toFixed(3) : ""
   if (state['query'][0] == 'search_by_screen_name') {
     span.textContent = item['tweet']['date2'] + " " + item["name"] + " - " + item['desc'].join(" ");
   } else {
-    span.textContent = item['score'].toFixed(3) + " " + item["name"] + " - " + item['desc'].join(" ");
+    span.textContent = score_str + " " + item["name"] + " - " + item['desc'].join(" ");
   }
 
   newone = clone.querySelector("figure img");
@@ -429,6 +442,9 @@ function apply_state(state) {
   } else if (state.query[0] == 'search_by_name') {
     deck_query_text.textContent = state.query[1] + " を使用するデッキ";
     history.replaceState(null, '', '/');
+  } else if (state.query[0] == 'bookmark') {
+    deck_query_text.textContent = "ブックマークしたデッキ";
+    history.replaceState(null, '', '/bookmark');
   } else if (state.query[0] == 'search_by_screen_name') {
     deck_query_text.textContent = "@" + state.query[1] + " のツイートしたデッキ";
     history.replaceState(null, '', "@" + state.query[1]);
@@ -510,6 +526,32 @@ function call_set_deck_code(name) {
   .then(response => apply_state(response)); 
 }
 
+async function call_bookmark_desc() {
+  url = '/api';
+
+  console.log('helo');
+
+  deck_list = await bookmark_list_by_date();
+  console.log(deck_list);
+  console.log(deck_list.map(e => e.deck));
+
+  data = {
+    method: "desc",
+    list: deck_list.map(e => e.deck)
+  };
+
+  fetch(url, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+    },
+    body: JSON.stringify(data), 
+  })
+  .then(res => res.json())
+  .then(response => apply_state(response)); 
+}
+
 function call_api() {
   call_set_deck_code(update_text.value);
   update_text.value = "";
@@ -526,6 +568,127 @@ function copyEmbedUrl(me) {
   document.execCommand("Copy");
 }
 
+// IDBRequestをPromise化する関数
+function promisifyRequest(request) {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function promisifyCursor(request) {
+  return new Promise((resolve, reject) => {
+    const results = [];
+    request.onsuccess = (event) => {
+      const cursor = event.target.result;
+      if (cursor) {
+        results.push(cursor.value);
+        cursor.continue();
+      } else {
+        resolve(results);
+      }
+    };
+    request.onerror = () => reject(request.error);
+  });
+}
+
+let db_promise = null;
+
+// DB接続を取得・再利用する関数
+function getDB() {
+  if (!db_promise) {
+    db_promise = new Promise((resolve, reject) => {
+      const request = indexedDB.open('MasakiDB', 5);
+
+      request.onupgradeneeded = (event) => {
+        const db = event.target.result;
+        if (!db.objectStoreNames.contains('bookmarks')) {
+          const os = db.createObjectStore('bookmarks', { keyPath: 'deck' });
+          os.createIndex("by_date", "modified");
+        }
+        if (!db.objectStoreNames.contains('note')) {
+          const os = db.createObjectStore('note', { keyPath: 'deck' });
+          os.createIndex("by_date", "modified");
+        }
+      };
+
+      request.onsuccess = () => {
+        const db = request.result;
+        // 別のタブでDBがバージョンアップされた際の安全対策
+        db.onversionchange = () => {
+          db.close();
+          dbPromise = null;
+        };
+        resolve(db);
+      };
+
+      request.onerror = () => {
+        dbPromise = null; // 失敗時は次回再試行できるようにリセット
+        reject(request.error);
+      };
+    });
+  }
+  return db_promise;
+}
+
+async function bookmark_it(deck, bool) {
+  const db = await getDB();
+  const tx = db.transaction('bookmarks', 'readwrite');
+  const store = tx.objectStore('bookmarks');
+  if (bool) {
+    const data = { 'deck': deck, 'mark': bool, 'modified': new Date()};
+    return promisifyRequest(store.put(data));
+  } else {
+    return promisifyRequest(store.delete(deck));
+  }
+}
+
+async function bookmark_get(deck) {
+  const db = await getDB();
+  const tx = db.transaction('bookmarks', 'readonly');
+  const store = tx.objectStore('bookmarks');
+  return promisifyRequest(store.get(deck));
+}
+
+async function bookmark_list() {
+  const db = await getDB();
+  const tx = db.transaction('bookmarks', 'readonly');
+  const store = tx.objectStore('bookmarks');
+  return promisifyRequest(store.getAll());
+}
+
+async function bookmark_list_by_date() {
+  const db = await getDB();
+  const tx = db.transaction('bookmarks', 'readonly');
+  const store = tx.objectStore('bookmarks');
+  const index = store.index('by_date');
+  return promisifyCursor(index.openCursor(null, 'prev'));
+}
+
+function bookmark(me) {
+  const deck = me.dataset['name'];
+  const toggle = me.classList.contains('far');
+  bookmark_it(deck, toggle).then((it) => {
+    prepare_bookmark(me);
+  })
+}
+
+function prepare_bookmark(me) {
+  const deck = me.dataset['name'];
+  bookmark_get(deck).then((it) => {
+    if (it && it.mark) {
+      me.classList.remove('far');
+      me.classList.add('fas');
+      me.setAttribute('title', it.modified);
+    } else {
+      me.classList.remove('fas');
+      me.classList.add('far');
+      me.setAttribute('title', '');
+    }
+  })
+}
+
+
 /* 
 call_set_recent();
 */
@@ -533,7 +696,9 @@ apply_recent(<%= do_recent_api(req, res, nil).to_json %>);
 <%
   if page_info
 %>apply_state(<%= page_info.to_json %>);<%
-  end 
+  elsif path == '/bookmark'
+%>call_bookmark_desc();<%
+  end
 %>
 </script>
 </html>

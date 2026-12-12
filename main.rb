@@ -21,8 +21,11 @@ Dir.glob('public/*') do |path|
 end
 
 server.mount_proc('/api') {|req, res|
+  if req.content_length > 10240
+    raise WEBrick::HTTPStatus::RequestEntityTooLarge
+  end
+
   post = JSON.parse(req.body)
-  str = post['search']
   res.content_type = "application/json; charset=UTF-8"
   it = $masaki.do_api(req, res, post).to_json
   res.body = it
