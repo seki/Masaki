@@ -230,7 +230,7 @@ module DeckName
     ["kwF5k5-IotFmv-VvwFFV", "ヨルノズクなし", "タケルライコex"],
     ["Yc8KcD-XASuPf-8axGx8", "ダイゴのメタグロスex"],
     ["fkFVkv-vrMIzo-FvFVVk", "アラブルタケ", "ブリジュラスex"],
-    ["ERpEyM-JQp2IU-p22SXS", "シロナのロズレイド", "シロナのガブリアスex"],
+    ["ERpEyM-JQp2IU-p22SXS", "シロナのガブリアスex"],
     ["kV5F1F-aQBAil-Vvkbfv", "ヒビキのバクフーン", "サーフゴーex"],
     ["Sp2pyM-FBd2uA-XMMXyR", "イワパレス"],
     ["yXXSUX-9MUoaD-SyMp2S", "ヒビキのバクフーン"],
@@ -277,11 +277,10 @@ module DeckName
     ["kkkvVF-9a0Ij1-kbVbkk", "ゲッコウガex"],
     ["pyMyEM-cXmMhW-3yMXXS", "マリィのオーロンゲex"],
     ["4KxxJ8-REzflZ-c8YD8Y", "フォレトスex", "メガガルーラex"],
-    ["MMpyyy-8zHJKN-Sp3Sp3", "おまつりおんど", "カミッチュ"],
+    ["MMpyyy-8zHJKN-Sp3Sp3", "パチンキー", "アズマオー"],
     ["vvvFVk-R8QkgI-k5kFVk", "シビビール", "メガライボルトex"],
     ["FVb5dk-O9h4l7-5F5FFf", "イワパレス", "メガガルーラex"],
     ["wVFb5k-Lbj3eP-kkbF15", "メガスターミーex"],
-    ["a4GJxD-Fbm92M-x8xG8c", "おまつりおんど"],
     ["gnngnQ-gDpp0J-LH9nL9", "オーガポン いどのめん", "ドラパルトex"],
     ["ggnn9H-XXH3ZU-LnnPgP", "メガスターミーex"],
     ["MRMyUM-V0YIub-pXpypS", "メガルカリオex"],
@@ -319,7 +318,7 @@ module DeckName
     ['cDxDYx-aJMx8d-8KcG8K', "メガルカリオex"],
     ['6gN9Ln-Ba6nv0-gn6gNi', "メガガルーラex"],
     ['y3XUyU-SW2Tvm-ppRMyS', "メガガルーラex", "タケルライコex"],
-    ['Vkv1kk-OFbNA2-f5wFbF', "アズマオウ"],
+    ['Vkv1kk-OFbNA2-f5wFbF', "パチンキー", "アズマオウ"],
     ['ggn9gn-JmIxPo-ngLiQL', "ブリジュラスex"],
     ['9LLQQg-FptpXw-ggNLnL', "ヤドキング", "ドラパルトex"],
     ['3y3p2R-rzS40S-3X3yyM', "ドータクン", "メガミミロップex"],
@@ -335,7 +334,8 @@ module DeckName
     ['g9PPgn-fR4cYm-QPnL6L', 'メガサメハダーex'],
     ['8x88xD-JieM1c-GxY8c8', 'メガメガニウムex'],
     ['XUyRp3-Lu3iF2-pSpMMM', 'メガダークライex'],
-    ['XU2pyy-dvci9U-ypR2MU', 'メガルカリオZex']
+    ['XU2pyy-dvci9U-ypR2MU', 'メガルカリオZex'],
+    ['gnLHLg-AKB0b6-n9LHNQ', 'ダダリン']
   ]
 
   module_function

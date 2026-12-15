@@ -34,7 +34,6 @@ class Masaki
         [x.size, x.sample, DeckName.guess(@world, x.sample), x.index, "%.1f" % (100.0 * x.size.quo(c['deck_count']))]
       end
       hint = ary.inject(Hash.new(0)) {|h, x| h[x[2].last] += x[0]; h}
-      pp hint
       ary = ary.sort_by {|x| [-hint[x[2].last], -x[0]]}
       {
         'range' => c['range'],
@@ -408,10 +407,7 @@ class Masaki
         labels << report['range'].first
         total = report['deck_count']
         report['cluster'].each do |c|
-          deck_name = c[2].last
-          if dict[deck_name][i] > 0 && c[2].size > 2
-            deck_name = ([c[2].last] + c[2][1..-2]).join(" ")
-          end
+          deck_name = c[2][1..-1].reverse.join(" ")
 
           if dict[deck_name][i] > 0
             dict[deck_name][i] += c[0]
